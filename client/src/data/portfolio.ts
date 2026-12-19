@@ -230,6 +230,7 @@ export const certifications = [
   "Cisco Ethical Hacker",
   "Cisco Introduction to Cybersecurity",
   "Cybersecurity Assessment: CompTIA Security+ & CYSA+ — IBM / Coursera",
+  "Cyber Job Simulation — Deloitte / Forage",
   "Digital Forensics & Incident Investigation — Red Team Leaders",
   "Wireshark for Packet Capture: Analyze web traffic — Coursera",
   "Introduction to Python for Cybersecurity — Infosec / Coursera",

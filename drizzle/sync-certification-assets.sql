@@ -15,6 +15,37 @@ SET imageUrl = 'https://files.manuscdn.com/user_upload_by_module/session_file/31
 WHERE id = 3;
 
 UPDATE certifications
+SET issuer = 'Accenture/FutureLearn', date = '09 Jun 2026',
+    imageUrl = '/deploy-assets/futurelearn-accenture-digital-skills-ai-certificate.png',
+    validationUrl = NULL,
+    description = 'Completed the Accenture Digital Skills: Artificial Intelligence course through FutureLearn.',
+    provider = 'Accenture/FutureLearn', duration = '3-WEEK ONLINE COURSE'
+WHERE id = 7;
+
+UPDATE certifications
+SET issuer = 'IndiaAI', date = '19 Apr 2026',
+    imageUrl = '/deploy-assets/indiaai-yuva-ai-for-all-certificate.png',
+    validationUrl = NULL,
+    description = 'Completed the YUVA AI for ALL online course authorised by IndiaAI and offered through Coursera.',
+    provider = 'IndiaAI', duration = 'COURSE CERTIFICATE'
+WHERE id = 8;
+
+UPDATE certifications
+SET issuer = 'Red Team Leaders', date = '12 Apr 2026',
+    imageUrl = '/deploy-assets/red-team-leaders-digital-forensics-certificate.jpg',
+    validationUrl = 'https://courses.redteamleaders.com/completion/21303de82fe53ab5',
+    description = 'Completed focused training in digital forensics and incident investigation.',
+    provider = 'Red Team Leaders', duration = 'VERIFIED CERTIFICATION'
+WHERE id = 12;
+
+INSERT INTO certifications (title, issuer, date, imageUrl, validationUrl, isFeatured, description, provider, duration, type)
+SELECT 'Cyber Job Simulation', 'Deloitte', '28 Jun 2025',
+       '/deploy-assets/deloitte-cyber-job-simulation-certificate.png', NULL, 0,
+       'Completed Deloitte''s Cyber Job Simulation, including practical tasks in cybersecurity.',
+       'Deloitte / Forage', 'JOB SIMULATION', 'certificate'
+WHERE NOT EXISTS (SELECT 1 FROM certifications WHERE title = 'Cyber Job Simulation');
+
+UPDATE certifications
 SET title = 'Wireshark for Packet Capture: Analyze web traffic',
     issuer = 'Coursera',
     date = 'Jan 12, 2026',

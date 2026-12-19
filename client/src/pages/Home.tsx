@@ -394,7 +394,7 @@ export default function Home() {
       <header className={`top-bar ${scrolled ? "scrolled" : ""}`}>
         <button className="brand-lockup" onClick={() => moveTo("home")} aria-label="Go to home">
           <img src="/deploy-assets/rati-signal-mark.webp" alt="" />
-          <span>RATI / RANJAN / 2026</span>
+          <span>RATI RANJAN MOHAPATRA</span>
         </button>
         <div className="devotional-mark" aria-label="Om Maa">ॐ माँ</div>
         <nav className="desktop-nav" aria-label="Primary navigation">

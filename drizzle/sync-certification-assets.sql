@@ -2,6 +2,11 @@
 -- Safe to run repeatedly after the certifications table exists.
 -- The public CDN URLs keep the portfolio compatible with Manus and external hosts.
 
+DELETE FROM certifications
+WHERE LOWER(title) LIKE '%be10x%'
+   OR LOWER(issuer) LIKE '%be10x%'
+   OR LOWER(provider) LIKE '%be10x%';
+
 UPDATE certifications
 SET imageUrl = 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663669412242/ciAKycJhbuviYTan.png'
 WHERE id = 1;

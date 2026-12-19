@@ -237,7 +237,6 @@ export const certifications = [
   "Digital Skills: Artificial Intelligence — Accenture/FutureLearn",
   "YUVA AI for ALL — IndiaAI",
   "Data Structures with C: Upgrade a Rocket Display Module — Coursera",
-  "AI Tools Workshop — Be10x",
 ];
 
 export const workshops = [

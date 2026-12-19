@@ -27,6 +27,7 @@ import {
   GraduationCap,
   Layers3,
   Linkedin,
+  Maximize2,
   Mail,
   MapPin,
   Menu,
@@ -59,7 +60,21 @@ const terminalLines = [
   "Security analysis complete.",
 ];
 
-const fallbackCertificationRecords = [
+type CertificationRecord = {
+  id: number;
+  title: string;
+  issuer: string | null;
+  date: string | null;
+  imageUrl: string | null;
+  validationUrl: string | null;
+  isFeatured: number | null;
+  description: string | null;
+  provider: string | null;
+  duration: string | null;
+  type: "certificate" | "workshop" | null;
+};
+
+const fallbackCertificationRecords: CertificationRecord[] = [
   {
     id: 1,
     title: "AI/ML for Geodata Analytics",
@@ -101,27 +116,27 @@ const fallbackCertificationRecords = [
   },
   {
     id: 5,
-    title: "Wireshark for Packet Capture — Coursera",
+    title: "Wireshark for Packet Capture: Analyze web traffic",
     issuer: "Coursera",
-    date: "2026",
-    imageUrl: null,
-    validationUrl: null,
+    date: "Jan 12, 2026",
+    imageUrl: "/deploy-assets/certificates/wireshark-packet-capture.jpeg",
+    validationUrl: "https://coursera.org/verify/FI09V63ADIMR",
     isFeatured: 0,
-    description: null,
+    description: "Coursera project certificate for analysing web traffic with Wireshark.",
     provider: "Coursera",
     duration: "VERIFIED CERTIFICATION",
     type: "certificate",
   },
   {
     id: 6,
-    title: "Introduction to Python for Cybersecurity — Coursera",
-    issuer: "Coursera",
-    date: "2026",
-    imageUrl: null,
-    validationUrl: null,
+    title: "Introduction to Python for Cybersecurity",
+    issuer: "Infosec via Coursera",
+    date: "Jan 29, 2026",
+    imageUrl: "/deploy-assets/certificates/python-cybersecurity.jpeg",
+    validationUrl: "https://coursera.org/verify/UFZ6TBOZQ9Y",
     isFeatured: 0,
-    description: null,
-    provider: "Coursera",
+    description: "Coursera course certificate issued for completing Introduction to Python for Cybersecurity.",
+    provider: "Infosec via Coursera",
     duration: "VERIFIED CERTIFICATION",
     type: "certificate",
   },
@@ -153,13 +168,13 @@ const fallbackCertificationRecords = [
   },
   {
     id: 9,
-    title: "Data Structures with C — Coursera",
+    title: "Data Structures with C: Upgrade a Rocket Display Module",
     issuer: "Coursera",
-    date: "2026",
-    imageUrl: null,
-    validationUrl: null,
+    date: "Jan 6, 2026",
+    imageUrl: "/deploy-assets/certificates/data-structures-c.jpeg",
+    validationUrl: "https://coursera.org/verify/IEGFBV1NROOP",
     isFeatured: 0,
-    description: null,
+    description: "Coursera project certificate for upgrading a rocket display module with C data structures.",
     provider: "Coursera",
     duration: "VERIFIED CERTIFICATION",
     type: "certificate",
@@ -190,7 +205,24 @@ const fallbackCertificationRecords = [
     duration: "VERIFIED CERTIFICATION",
     type: "certificate",
   },
-] as const;
+  {
+    id: 13,
+    title: "Cybersecurity Assessment: CompTIA Security+ & CYSA+",
+    issuer: "IBM",
+    date: "September 11, 2026",
+    imageUrl: "/deploy-assets/certificates/ibm-comptia-cysa.jpeg",
+    validationUrl: "https://www.coursera.org/account/accomplishments/records/FRUFFDYR6D4O",
+    isFeatured: 0,
+    description: "Official Coursera record confirms successful completion of the IBM-authorized Cybersecurity Assessment: CompTIA Security+ & CYSA+ course.",
+    provider: "IBM / Coursera",
+    duration: "8 HOURS · PROFESSIONAL CYBERSECURITY CERTIFICATION",
+    type: "certificate",
+  },
+];
+
+function hasCertificateAsset(value: string | null | undefined): value is string {
+  return Boolean(value && value !== "NULL");
+}
 
 function scrollToSection(id: string) {
   const target = document.getElementById(id);
@@ -249,15 +281,47 @@ function ProjectVisual({ project }: { project: Project }) {
   return <img src={project.image} alt="" />;
 }
 
+function CertificateEvidence({
+  record,
+  featured = false,
+  onOpen,
+}: {
+  record: CertificationRecord;
+  featured?: boolean;
+  onOpen: (record: CertificationRecord) => void;
+}) {
+  if (!hasCertificateAsset(record.imageUrl)) {
+    return (
+      <div className={featured ? "cert-featured-image" : "cert-card-image cert-card-image-empty"}>
+        <div className="cert-image-placeholder"><GraduationCap size={32} strokeWidth={1.2} /><span>CERTIFICATE EVIDENCE</span></div>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className={featured ? "cert-featured-image cert-image-trigger" : "cert-card-image cert-image-trigger"}
+      onClick={() => onOpen(record)}
+      aria-label={`Open ${record.title} certificate image`}
+    >
+      <img src={record.imageUrl} alt={`${record.title} certificate`} />
+      <span className="cert-image-overlay"><Maximize2 size={16} /> VIEW FULL CERTIFICATE</span>
+    </button>
+  );
+}
+
 export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [terminalStep, setTerminalStep] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedCertificate, setSelectedCertificate] = useState<CertificationRecord | null>(null);
   const { data: certificationRecordsData = [], isLoading: certificationsLoading, isError: certificationsError } = trpc.certifications.list.useQuery();
-  const certificationRecords = certificationRecordsData.length > 0
-    ? certificationRecordsData
+  const liveCertificationRecords = certificationRecordsData as CertificationRecord[];
+  const certificationRecords: CertificationRecord[] = liveCertificationRecords.length > 0
+    ? liveCertificationRecords
     : certificationsError
       ? fallbackCertificationRecords
       : [];
@@ -307,6 +371,10 @@ export default function Home() {
     void copyEmailContent(emailDraft, "Email draft copied. Paste it into your email app.");
     form.reset();
   };
+
+  const featuredCertificationRecords = certificationRecords.filter((record) => Number(record.isFeatured) === 1);
+  const professionalCertificationRecords = certificationRecords.filter((record) => record.title.toLowerCase().includes("comptia") || record.title.toLowerCase().includes("cysa"));
+  const generalCertificationRecords = certificationRecords.filter((record) => Number(record.isFeatured) !== 1 && !professionalCertificationRecords.includes(record));
 
   return (
     <div className="portfolio-shell">
@@ -451,15 +519,18 @@ export default function Home() {
 
         <section id="certifications" className="section certifications">
           <div className="section-inner">
-            <SectionHeading index="07" eyebrow="CERTIFICATIONS &amp; WORKSHOPS" title="A continuing record of focused learning." description="Verified learning records, presented with the issuing organisation and supplied certificate evidence." />
+            <SectionHeading index="07" eyebrow="CERTIFICATIONS &amp; WORKSHOPS" title="A continuing record of focused learning." description="Verified learning records, presented with the issuing organisation, credential links, and supplied certificate evidence." />
             {certificationsError ? <div className="cert-state cert-state-warning">Live record sync is temporarily unavailable. Showing the latest verified certificate evidence.</div> : null}
             {certificationsLoading && certificationRecords.length === 0 ? <div className="cert-state">Loading verified learning records...</div> : certificationRecords.length === 0 ? <div className="cert-state">No certification records have been added yet.</div> : <>
-              {certificationRecords.filter((record) => Number(record.isFeatured) === 1).map((record) => <motion.article className="cert-featured" key={record.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .45 }}>
-                <div className="cert-featured-image">{record.imageUrl && record.imageUrl !== "NULL" ? <img src={record.imageUrl} alt={`${record.title} certificate`} /> : <div className="cert-image-placeholder"><GraduationCap size={32} strokeWidth={1.2} /><span>CERTIFICATE EVIDENCE</span></div>}</div>
-                <div className="cert-featured-copy"><div className="credential-stamp"><GraduationCap size={19} strokeWidth={1.45} /><small>FEATURED / VERIFIED LEARNING</small></div><p className="cert-provider">{record.provider || record.issuer}</p><h3>{record.title}</h3><p className="cert-description">{record.description && record.description !== "NULL" ? record.description : "Verified learning record added to the portfolio."}</p><div className="cert-meta"><span>{record.date && record.date !== "NULL" ? record.date : "DATE ON FILE"}</span><span>{record.duration && record.duration !== "NULL" ? record.duration : "VERIFIED LEARNING"}</span></div>{record.validationUrl && record.validationUrl !== "NULL" ? <a className="mini-button" target="_blank" rel="noreferrer" href={record.validationUrl}>VERIFY RECORD <ExternalLink size={13} /></a> : null}</div>
+              {featuredCertificationRecords.map((record) => <motion.article className="cert-featured" key={record.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .45 }}>
+                <CertificateEvidence record={record} featured onOpen={setSelectedCertificate} />
+                <div className="cert-featured-copy"><div className="credential-stamp"><GraduationCap size={19} strokeWidth={1.45} /><small>FEATURED / VERIFIED LEARNING</small></div><p className="cert-provider">{record.provider || record.issuer}</p><h3>{record.title}</h3><p className="cert-description">{record.description && record.description !== "NULL" ? record.description : "Verified learning record added to the portfolio."}</p><div className="cert-meta"><span>{record.date && record.date !== "NULL" ? record.date : "DATE ON FILE"}</span><span>{record.duration && record.duration !== "NULL" ? record.duration : "VERIFIED LEARNING"}</span></div><div className="cert-card-actions"><button className="mini-button signal" type="button" onClick={() => setSelectedCertificate(record)}>VIEW CERTIFICATE <Maximize2 size={13} /></button>{record.validationUrl && record.validationUrl !== "NULL" ? <a className="mini-button" target="_blank" rel="noreferrer" href={record.validationUrl}>VERIFY RECORD <ExternalLink size={13} /></a> : null}</div></div>
               </motion.article>)}
-              <div className="cert-grid">{certificationRecords.filter((record) => Number(record.isFeatured) !== 1).map((record, index) => <motion.article className="cert-card" key={record.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: (index % 3) * .04, duration: .38 }}>
-                {record.imageUrl && record.imageUrl !== "NULL" ? <div className="cert-card-image"><img src={record.imageUrl} alt={`${record.title} certificate`} /></div> : null}<div className="credential-stamp"><GraduationCap size={19} strokeWidth={1.45} /><small>{record.type === "workshop" ? "WORKSHOP" : "VERIFIED LEARNING"} / 0{index + 1}</small></div><div><span>{record.title}</span><p className="cert-card-provider">{record.provider || record.issuer}</p>{record.date && record.date !== "NULL" ? <small className="cert-card-date">COMPLETED / {record.date}</small> : null}</div>
+              {professionalCertificationRecords.length > 0 ? <div className="cert-category professional-certifications"><div className="cert-category-header"><div><p className="cert-category-kicker">/07A · PROFESSIONAL SECURITY TRACK</p><h3>Professional Cybersecurity Certifications</h3><p>Security-focused credentials with the supplied IBM/Coursera evidence and official verification record.</p></div><span className="cert-category-code">IBM / COMPTIA / CYSA+</span></div><div className="cert-grid professional-cert-grid">{professionalCertificationRecords.map((record, index) => <motion.article className="cert-card professional-cert-card" key={record.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: index * .05, duration: .38 }}>
+                <CertificateEvidence record={record} onOpen={setSelectedCertificate} /><div className="credential-stamp"><GraduationCap size={19} strokeWidth={1.45} /><small>PROFESSIONAL / 0{index + 1}</small></div><div><span>{record.title}</span><p className="cert-card-provider">{record.provider || record.issuer}</p>{record.date && record.date !== "NULL" ? <small className="cert-card-date">COMPLETED / {record.date}</small> : null}</div><div className="cert-card-actions"><button className="mini-button signal" type="button" onClick={() => setSelectedCertificate(record)}>VIEW CERTIFICATE <Maximize2 size={13} /></button>{record.validationUrl && record.validationUrl !== "NULL" ? <a className="mini-button" target="_blank" rel="noreferrer" href={record.validationUrl}>VERIFY CREDENTIAL <ExternalLink size={13} /></a> : null}</div>
+              </motion.article>)}</div></div> : null}
+              <div className="cert-grid general-cert-grid">{generalCertificationRecords.map((record, index) => <motion.article className="cert-card" key={record.id} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ delay: (index % 3) * .04, duration: .38 }}>
+                <CertificateEvidence record={record} onOpen={setSelectedCertificate} /><div className="credential-stamp"><GraduationCap size={19} strokeWidth={1.45} /><small>{record.type === "workshop" ? "WORKSHOP" : "VERIFIED LEARNING"} / 0{index + 1}</small></div><div><span>{record.title}</span><p className="cert-card-provider">{record.provider || record.issuer}</p>{record.date && record.date !== "NULL" ? <small className="cert-card-date">COMPLETED / {record.date}</small> : null}</div><div className="cert-card-actions">{hasCertificateAsset(record.imageUrl) ? <button className="mini-button signal" type="button" onClick={() => setSelectedCertificate(record)}>VIEW CERTIFICATE <Maximize2 size={13} /></button> : null}{record.validationUrl && record.validationUrl !== "NULL" ? <a className="mini-button" target="_blank" rel="noreferrer" href={record.validationUrl}>VERIFY RECORD <ExternalLink size={13} /></a> : null}</div>
               </motion.article>)}</div>
             </>}
           </div>
@@ -501,6 +572,12 @@ export default function Home() {
       <Dialog open={Boolean(selectedProject)} onOpenChange={(open) => !open && setSelectedProject(null)}>
         <DialogContent className="project-dialog">
           {selectedProject ? <><DialogHeader><div className="dialog-kicker">PROJECT / {selectedProject.index} · {selectedProject.category}</div><DialogTitle>{selectedProject.title}</DialogTitle><DialogDescription>{selectedProject.description}</DialogDescription></DialogHeader><div className="modal-feature-list">{selectedProject.features.map((feature) => <span key={feature}>{feature}</span>)}</div><div className="project-actions">{selectedProject.live ? <a className="mini-button signal" target="_blank" rel="noreferrer" href={selectedProject.live}>OPEN LIVE PROJECT <ExternalLink size={14} /></a> : null}{selectedProject.github ? <a className="mini-button" target="_blank" rel="noreferrer" href={selectedProject.github}>OPEN ON GITHUB <Github size={14} /></a> : null}</div></> : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(selectedCertificate)} onOpenChange={(open) => !open && setSelectedCertificate(null)}>
+        <DialogContent className="certificate-dialog">
+          {selectedCertificate ? <><DialogHeader><div className="dialog-kicker">CERTIFICATE EVIDENCE · {selectedCertificate.provider || selectedCertificate.issuer}</div><DialogTitle>{selectedCertificate.title}</DialogTitle><DialogDescription>{selectedCertificate.description || "Supplied certificate evidence from the issuing organisation."}</DialogDescription></DialogHeader><div className="certificate-lightbox-image">{hasCertificateAsset(selectedCertificate.imageUrl) ? <img src={selectedCertificate.imageUrl} alt={`${selectedCertificate.title} certificate, enlarged`} /> : <div className="cert-image-placeholder"><GraduationCap size={38} /><span>IMAGE EVIDENCE UNAVAILABLE</span></div>}</div><div className="certificate-lightbox-meta"><span>{selectedCertificate.date || "DATE ON FILE"}</span><span>{selectedCertificate.duration || "VERIFIED LEARNING"}</span></div><div className="project-actions">{selectedCertificate.validationUrl && selectedCertificate.validationUrl !== "NULL" ? <a className="mini-button signal" target="_blank" rel="noreferrer" href={selectedCertificate.validationUrl}>VERIFY CREDENTIAL <ExternalLink size={14} /></a> : <span className="certificate-unverified">No official verification URL supplied</span>}</div></> : null}
         </DialogContent>
       </Dialog>
     </div>

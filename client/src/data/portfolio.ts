@@ -229,12 +229,13 @@ export const education = [
 export const certifications = [
   "Cisco Ethical Hacker",
   "Cisco Introduction to Cybersecurity",
+  "Cybersecurity Assessment: CompTIA Security+ & CYSA+ — IBM / Coursera",
   "Digital Forensics & Incident Investigation — Red Team Leaders",
-  "Wireshark for Packet Capture — Coursera",
-  "Introduction to Python for Cybersecurity — Coursera",
+  "Wireshark for Packet Capture: Analyze web traffic — Coursera",
+  "Introduction to Python for Cybersecurity — Infosec / Coursera",
   "Digital Skills: Artificial Intelligence — Accenture/FutureLearn",
   "YUVA AI for ALL — IndiaAI",
-  "Data Structures with C — Coursera",
+  "Data Structures with C: Upgrade a Rocket Display Module — Coursera",
   "AI Tools Workshop — Be10x",
 ];
 

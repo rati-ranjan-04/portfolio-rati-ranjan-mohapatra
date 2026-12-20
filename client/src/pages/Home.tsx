@@ -519,7 +519,7 @@ export default function Home() {
 
         <section id="certifications" className="section certifications">
           <div className="section-inner">
-            <SectionHeading index="07" eyebrow="CERTIFICATIONS &amp; WORKSHOPS" title="A continuing record of focused learning." description="Verified learning records, presented with the issuing organisation, credential links, and supplied certificate evidence." />
+            <SectionHeading index="07" eyebrow="CERTIFICATES" title="CERTIFICATES" description="Verified learning records, presented with original certificate evidence and official credential links." />
             {certificationsError ? <div className="cert-state cert-state-warning">Live record sync is temporarily unavailable. Showing the latest verified certificate evidence.</div> : null}
             {certificationsLoading && certificationRecords.length === 0 ? <div className="cert-state">Loading verified learning records...</div> : certificationRecords.length === 0 ? <div className="cert-state">No certification records have been added yet.</div> : <>
               {featuredCertificationRecords.map((record) => <motion.article className="cert-featured" key={record.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .45 }}>

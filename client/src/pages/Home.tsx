@@ -453,7 +453,7 @@ export default function Home() {
                     alt="Rati Ranjan Mohapatra"
                     onError={(event) => {
                       event.currentTarget.onerror = null;
-                      event.currentTarget.src = "/deploy-assets/rati-profile.webp";
+                      event.currentTarget.src = "/deploy-assets/rati-portrait-main.jpg";
                     }}
                   />
                   <div className="about-profile-label"><span>IDENTITY / 01</span><b>RATI RANJAN MOHAPATRA</b></div>
